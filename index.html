@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONG Propósito Que Transforma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .text-blue-primary { color: #0369a1; }
+        .bg-blue-primary { background-color: #0369a1; }
+        .bg-green-primary { background-color: #15803d; }
+
+        .nav-link {
+            position: relative;
+            text-decoration: none;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #0369a1;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .hero-bg {
+            transition: background-image 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-image: url('https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=1600&auto=format&fit=crop');
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .active-modal { display: flex; }
+
+        /* Menu Mobile */
+        #mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        #mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #0369a1; border-radius: 10px; }
+        
+        .lang-dropdown {
+            display: none;
+        }
+        .lang-dropdown.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- NAVBAR -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md px-4 md:px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-xl md:text-2xl font-bold text-blue-primary flex items-center gap-2 cursor-pointer" onclick="location.href='#'">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-primary rounded-full flex items-center justify-center text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </div>
+                <span class="inline" data-lang-key="brand-name">Propósito Que Transforma</span>
+            </div>
+
+            <!-- Botão Menu Sanduíche (Mobile) -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden p-2 text-slate-600 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+
+            <!-- Menu Desktop -->
+            <div class="hidden lg:flex items-center gap-8 text-slate-600 font-medium">
+                <a href="#quem-somos" data-lang-key="nav-who" class="nav-link transition">Quem Somos?</a>
+                <a href="#o-que-fazemos" data-lang-key="nav-what" class="nav-link transition">O Que Fazemos</a>
+                <a href="#como-ajudar" data-lang-key="nav-help" class="nav-link transition">Como Ajudar</a>
+                <a href="#contato" data-lang-key="nav-contact" class="nav-link transition">Localização</a>
+                
+                <!-- Idioma Desktop -->
+                <div class="relative">
+                    <button id="lang-btn" onclick="toggleLangMenu('lang-menu')" class="flex items-center gap-1 border rounded-full px-3 py-1 bg-slate-50 hover:bg-slate-100 transition">
+                        <span class="current-lang-text">PT</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/></svg>
+                    </button>
+                    <div id="lang-menu" class="lang-dropdown absolute right-0 mt-2 w-32 bg-white border rounded shadow-lg overflow-hidden z-50">
+                        <button onclick="updateLanguage('pt')" class="w-full text-left px-4 py-2 hover:bg-blue-50 transition">Português</button>
+                        <button onclick="updateLanguage('en')" class="w-full text-left px-4 py-2 hover:bg-blue-50 transition">English</button>
+                        <button onclick="updateLanguage('es')" class="w-full text-left px-4 py-2 hover:bg-blue-50 transition">Español</button>
+                    </div>
+                </div>
+
+                <button onclick="toggleModal('modal-login')" class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center text-slate-500 hover:bg-blue-200 hover:text-blue-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/></svg>
+                </button>
+
+                <button onclick="openDonation()" class="bg-blue-primary text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 shadow-md transition" data-lang-key="btn-donate">Doar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MENU MOBILE OVERLAY -->
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white lg:hidden overflow-y-auto">
+        <div class="flex justify-between items-center p-6 border-b">
+            <span class="text-xl font-bold text-blue-primary" data-lang-key="brand-name">Propósito Que Transforma</span>
+            <button onclick="toggleMobileMenu()" class="text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="flex flex-col p-8 gap-6 text-xl font-medium text-slate-700">
+            <a href="#quem-somos" onclick="toggleMobileMenu()" data-lang-key="nav-who">Quem Somos?</a>
+            <a href="#o-que-fazemos" onclick="toggleMobileMenu()" data-lang-key="nav-what">O Que Fazemos</a>
+            <a href="#como-ajudar" onclick="toggleMobileMenu()" data-lang-key="nav-help">Como Ajudar</a>
+            <a href="#contato" onclick="toggleMobileMenu()" data-lang-key="nav-contact">Localização</a>
+            <hr>
+            <!-- Idioma Mobile -->
+            <div class="space-y-4">
+                <p class="text-sm text-slate-400 uppercase font-bold" data-lang-key="lang-select">Selecionar Idioma</p>
+                <div class="flex gap-4">
+                    <button onclick="updateLanguage('pt')" class="px-4 py-2 border rounded-lg bg-slate-50">PT</button>
+                    <button onclick="updateLanguage('en')" class="px-4 py-2 border rounded-lg bg-slate-50">EN</button>
+                    <button onclick="updateLanguage('es')" class="px-4 py-2 border rounded-lg bg-slate-50">ES</button>
+                </div>
+            </div>
+            <button onclick="toggleModal('modal-login'); toggleMobileMenu()" class="text-left py-2" data-lang-key="login-title">Acesse sua conta</button>
+            <button onclick="openDonation(); toggleMobileMenu()" class="bg-blue-primary text-white py-4 rounded-xl font-bold text-center" data-lang-key="btn-donate">Doar agora</button>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div id="main-content">
+        <!-- HERO -->
+        <header id="hero-section" class="hero-bg relative h-[85vh] flex items-center justify-center text-center px-6 overflow-hidden">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative z-10 text-white max-w-4xl">
+                <h1 class="text-3xl md:text-6xl font-bold mb-6 drop-shadow-lg" data-lang-key="hero-title">Ajudando e Transformando Vidas</h1>
+                <p class="text-base md:text-xl mb-8 font-light" data-lang-key="hero-subtitle">Desde 2019, levamos esperança e dignidade para quem mais precisa.</p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button onclick="location.href='#quem-somos'" class="bg-white text-blue-primary px-8 py-3 rounded-full font-bold hover:bg-slate-100 transition w-full md:w-auto" data-lang-key="btn-know-more">Saiba Mais</button>
+                    <button onclick="openDonation()" class="bg-green-primary text-white px-8 py-3 rounded-full font-bold hover:bg-green-700 transition w-full md:w-auto" data-lang-key="btn-donate-now">Quero Doar</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- QUEM SOMOS -->
+        <section id="quem-somos" class="py-16 md:py-24 px-6 bg-white">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+                <div class="rounded-3xl overflow-hidden shadow-2xl order-2 md:order-1">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1000&auto=format&fit=crop" alt="Voluntários" class="w-full h-[300px] md:h-[550px] object-cover">
+                </div>
+                <div class="order-1 md:order-2">
+                    <h2 class="text-3xl font-bold text-blue-primary mb-6" data-lang-key="who-title">Quem Somos?</h2>
+                    <div class="text-slate-600 leading-relaxed space-y-4 text-base md:text-lg text-justify md:text-left">
+                        <p data-lang-key="who-full-text-1">
+                            Fundada em 2019, a ONG "Propósito Que Transforma" nasceu de um desejo profundo de combater as desigualdades sociais e oferecer um porto seguro para aqueles que foram esquecidos pelo sistema. O que começou como um pequeno grupo de amigos distribuindo lanches em São Paulo, transformou-se em uma estrutura sólida que hoje impacta centenas de famílias mensalmente.
+                        </p>
+                        <p data-lang-key="who-full-text-2">
+                            Acreditamos que a transformação real não acontece apenas com doações pontuais, mas com o acolhimento humano e a capacitação. Nosso foco é devolver a dignidade, fornecendo desde o alimento básico até as ferramentas necessárias para que cada indivíduo possa reconstruir sua própria história com autonomia e orgulho.
+                        </p>
+                        <p data-lang-key="who-full-text-3">
+                            Hoje, nossa equipe conta com psicólogos, assistentes sociais e voluntários dedicados que trabalham incansavelmente em três pilares fundamentais: Nutrição, Educação e Bem-estar Emocional. Somos movidos pela convicção de que, quando unimos propósitos, conseguimos transformar a dor em esperança.
+                        </p>
+                    </div>
+                    <p class="mt-6 text-slate-800 font-semibold italic border-l-4 border-blue-primary pl-4 text-sm md:text-base" data-lang-key="who-quote">
+                        "Quando você contribui, você não está apenas ajudando uma ONG — você está transformando histórias."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- O QUE FAZEMOS -->
+        <section id="o-que-fazemos" class="py-16 md:py-24 px-6 bg-slate-50">
+            <div class="max-w-7xl mx-auto text-center mb-16">
+                <h2 class="text-3xl font-bold text-blue-primary mb-4" data-lang-key="what-title">O Que Fazemos</h2>
+                <div class="w-24 h-1 bg-blue-primary mx-auto"></div>
+            </div>
+            <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-8">
+                <div class="bg-blue-50 p-8 rounded-3xl text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-blue-primary shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4 text-blue-900" data-lang-key="card1-title">Apoio Alimentar</h3>
+                    <p class="text-blue-800" data-lang-key="card1-desc">Distribuímos cestas básicas e refeições preparadas para famílias que enfrentam a insegurança alimentar severa.</p>
+                </div>
+                <div class="bg-green-50 p-8 rounded-3xl text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-green-primary shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4 text-green-900" data-lang-key="card2-title">Capacitação</h3>
+                    <p class="text-green-800" data-lang-key="card2-desc">Cursos de informática, artes e oficinas de empreendedorismo para gerar renda e novas oportunidades.</p>
+                </div>
+                <div class="bg-amber-50 p-8 rounded-3xl text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-amber-600 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4 text-amber-900" data-lang-key="card3-title">Acolhimento</h3>
+                    <p class="text-amber-800" data-lang-key="card3-desc">Atendimento terapêutico gratuito e suporte jurídico para defesa dos direitos fundamentais da comunidade.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMO AJUDAR -->
+        <section id="como-ajudar" class="py-16 md:py-24 px-6 bg-white">
+            <div class="max-w-7xl mx-auto text-center mb-16">
+                <h2 class="text-3xl font-bold text-blue-primary mb-4" data-lang-key="nav-help">Como Ajudar</h2>
+                <div class="w-24 h-1 bg-blue-primary mx-auto"></div>
+            </div>
+            <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 md:gap-12">
+                <div class="border-2 border-slate-100 p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold text-blue-primary mb-4" data-lang-key="help-financial-title">Doação Financeira</h3>
+                    <p class="text-slate-600 mb-6" data-lang-key="help-financial-desc">Contribua com qualquer valor para mantermos nossos projetos ativos e alcançarmos mais pessoas.</p>
+                    <button onclick="openDonation()" class="w-full bg-blue-primary text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition" data-lang-key="btn-donate-now">Doar Agora</button>
+                </div>
+                <div class="border-2 border-slate-100 p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold text-green-700 mb-4" data-lang-key="help-volun-title">Seja Voluntário</h3>
+                    <p class="text-slate-600 mb-6" data-lang-key="help-volun-desc">Doe seu tempo e suas habilidades para nos ajudar em nossas ações presenciais e administrativas.</p>
+                    <button onclick="toggleModal('modal-login')" class="w-full border-2 border-green-700 text-green-700 px-6 py-3 rounded-xl font-bold hover:bg-green-50 transition" data-lang-key="btn-apply">Quero Participar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer id="contato" class="bg-slate-900 text-slate-300 py-12 md:py-16 px-6">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12 text-sm text-center md:text-left">
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-6" data-lang-key="brand-name">Propósito Que Transforma</h3>
+                    <p data-lang-key="footer-desc">Levando apoio e dignidade desde 2019.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6" data-lang-key="footer-contact-title">Contato</h4>
+                    <p class="mb-2">contato@ongproposito.org</p>
+                    <p class="mb-2">(11) 99999-9999</p>
+                    <p>São Paulo, SP - Brasil</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6" data-lang-key="footer-social">Redes Sociais</h4>
+                    <div class="flex justify-center md:justify-start gap-4">
+                        <a href="#" class="hover:text-blue-400 underline transition">Instagram</a>
+                        <a href="#" class="hover:text-blue-600 underline transition">Facebook</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6" data-lang-key="footer-about">Sobre</h4>
+                    <p class="text-xs" data-lang-key="footer-about-text">Este site foi desenvolvido para fins acadêmicos como parte de um projeto de impacto social.</p>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto border-t border-slate-800 mt-12 pt-8 text-center text-xs opacity-50">
+                © 2024 ONG Propósito Que Transforma.
+            </div>
+        </footer>
+    </div>
+
+    <!-- PÁGINA DE DOAÇÃO -->
+    <div id="donation-page" class="hidden min-h-screen bg-[#F0FDF4] p-4 md:p-6">
+        <div class="max-w-2xl mx-auto w-full py-8 md:py-12">
+            <button onclick="closeDonation()" class="flex items-center gap-2 text-green-700 font-bold mb-8">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span data-lang-key="btn-back">Voltar para Início</span>
+            </button>
+            <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl text-center">
+                <h2 class="text-2xl md:text-3xl font-bold text-green-800 mb-2" data-lang-key="donation-title">Área de Doação</h2>
+                <p class="text-slate-500 mb-8" data-lang-key="donation-subtitle">Sua doação transforma realidades.</p>
+                
+                <div class="mb-8 max-w-sm mx-auto">
+                    <label class="block text-sm font-semibold text-slate-500 mb-2" data-lang-key="donation-value-label">Valor da Doação (R$)</label>
+                    <input type="number" id="donation-amount" placeholder="0,00" min="1" step="0.01" oninput="updateQR()" class="w-full text-center p-4 text-2xl font-bold border-2 border-green-100 rounded-2xl outline-none focus:border-green-500">
+                </div>
+
+                <div id="qr-container" class="bg-slate-50 p-6 rounded-2xl mb-6 border opacity-30 pointer-events-none">
+                    <img id="qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=AguardandoValor" alt="QR Code" class="mx-auto mb-4 border-4 border-white shadow-sm w-48 h-48">
+                    <p class="text-sm text-slate-500 mb-2" data-lang-key="pix-label">Chave PIX (CNPJ):</p>
+                    <p class="text-xs md:text-base font-mono font-bold bg-white p-3 rounded-lg border border-dashed border-slate-300 break-all">00.000.000/0001-00</p>
+                    <p id="qr-message" class="mt-4 text-xs text-red-500 font-semibold" data-lang-key="qr-warn">Insira um valor para gerar o código</p>
+                </div>
+
+                <button onclick="closeDonation()" class="w-full bg-green-primary text-white py-4 rounded-xl font-bold text-lg" data-lang-key="btn-finish">Concluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN -->
+    <div id="modal-login" class="modal px-4">
+        <div class="bg-white w-full max-w-md p-6 md:p-10 rounded-3xl relative shadow-2xl">
+            <button onclick="toggleModal('modal-login')" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <h2 class="text-2xl font-bold mb-6 text-blue-primary" data-lang-key="login-title">Acesse sua conta</h2>
+            <div class="space-y-4">
+                <input type="email" placeholder="E-mail" class="w-full p-4 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500" data-lang-placeholder="email-placeholder">
+                <input type="password" placeholder="Senha" class="w-full p-4 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500" data-lang-placeholder="password-placeholder">
+                <button class="w-full bg-blue-primary text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition" data-lang-key="btn-enter">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        const translations = {
+            pt: {
+                "brand-name": "Propósito Que Transforma",
+                "nav-who": "Quem Somos?", "nav-what": "O Que Fazemos", "nav-help": "Como Ajudar", "nav-contact": "Localização", "btn-donate": "Doar",
+                "hero-title": "Ajudando e Transformando Vidas", "hero-subtitle": "Desde 2019, levamos esperança e dignidade para quem mais precisa.",
+                "btn-know-more": "Saiba Mais", "btn-donate-now": "Quero Doar",
+                "who-title": "Quem Somos?",
+                "who-full-text-1": "Fundada em 2019, a ONG \"Propósito Que Transforma\" nasceu de um desejo profundo de combater as desigualdades sociais e oferecer um porto seguro para aqueles que foram esquecidos pelo sistema. O que começou como um pequeno grupo de amigos distribuindo lanches em São Paulo, transformou-se em uma estrutura sólida que hoje impacta centenas de famílias mensalmente.",
+                "who-full-text-2": "Acreditamos que a transformação real não acontece apenas com doações pontuais, mas com o acolhimento humano e a capacitação. Nosso foco é devolver a dignidade, fornecendo desde o alimento básico até as ferramentas necessárias para que cada indivíduo possa reconstruir sua própria história com autonomia e orgulho.",
+                "who-full-text-3": "Hoje, nossa equipe conta com psicólogos, assistentes sociais e voluntários dedicados que trabalham incansavelmente em três pilares fundamentais: Nutrição, Educação e Bem-estar Emocional. Somos movidos pela convicção de que, quando unimos propósitos, conseguimos transformar a dor em esperança.",
+                "who-quote": "\"Quando você contribui, você não está apenas ajudando uma ONG — você está transformando histórias.\"",
+                "what-title": "O Que Fazemos",
+                "card1-title": "Apoio Alimentar", "card1-desc": "Distribuímos cestas básicas e refeições preparadas para famílias que enfrentam a insegurança alimentar severa.",
+                "card2-title": "Capacitação", "card2-desc": "Cursos de informática, artes e oficinas de empreendedorismo para gerar renda e novas oportunidades.",
+                "card3-title": "Acolhimento", "card3-desc": "Atendimento terapêutico gratuito e suporte jurídico para defesa dos direitos fundamentais da comunidade.",
+                "help-financial-title": "Doação Financeira", "help-financial-desc": "Contribua com qualquer valor para mantermos nossos projetos ativos e alcançarmos mais pessoas.",
+                "help-volun-title": "Seja Voluntário", "help-volun-desc": "Doe seu tempo e suas habilidades para nos ajudar em nossas ações presenciais e administrativas.",
+                "btn-apply": "Quero Participar",
+                "footer-desc": "Levando apoio e dignidade desde 2019.", "footer-contact-title": "Contato", "footer-social": "Redes Sociais", "footer-about": "Sobre", "footer-about-text": "Este site foi desenvolvido para fins acadêmicos como parte de um projeto de impacto social.",
+                "donation-title": "Área de Doação", "donation-subtitle": "Sua doação transforma realidades.", "pix-label": "Chave PIX (CNPJ):", "btn-back": "Voltar para Início", "btn-finish": "Concluir",
+                "donation-value-label": "Valor da Doação (R$)", "qr-warn": "Insira um valor para gerar o código",
+                "login-title": "Acesse sua conta", "btn-enter": "Entrar",
+                "email-placeholder": "E-mail", "password-placeholder": "Senha",
+                "lang-select": "Selecionar Idioma"
+            },
+            en: {
+                "brand-name": "Purpose That Transforms",
+                "nav-who": "Who We Are", "nav-what": "What We Do", "nav-help": "How to Help", "nav-contact": "Location", "btn-donate": "Donate",
+                "hero-title": "Helping and Transforming Lives", "hero-subtitle": "Since 2019, we bring hope and dignity to those who need it most.",
+                "btn-know-more": "Learn More", "btn-donate-now": "Donate Now",
+                "who-title": "Who We Are",
+                "who-full-text-1": "Founded in 2019, the NGO \"Purpose That Transforms\" was born from a deep desire to fight social inequalities and offer a safe harbor for those forgotten by the system. What started as a small group of friends distributing snacks in São Paulo has transformed into a solid structure that impacts hundreds of families every month.",
+                "who-full-text-2": "We believe that real transformation doesn't just happen with sporadic donations, but with human acceptance and training. Our focus is to restore dignity, providing everything from basic food to the tools needed for each individual to rebuild their own story with autonomy and pride.",
+                "who-full-text-3": "Today, our team includes psychologists, social workers, and dedicated volunteers who work tirelessly on three fundamental pillars: Nutrition, Education, and Emotional Well-being. We are driven by the conviction that when we unite purposes, we can transform pain into hope.",
+                "who-quote": "\"When you contribute, you're not just helping an NGO — you're transforming stories.\"",
+                "what-title": "What We Do",
+                "card1-title": "Food Support", "card1-desc": "We distribute basic food baskets and prepared meals to families facing severe food insecurity.",
+                "card2-title": "Job Training", "card2-desc": "Computing courses, arts, and entrepreneurship workshops to generate income and new opportunities.",
+                "card3-title": "Social Care", "card3-desc": "Free therapeutic care and legal support to defend the fundamental rights of the community.",
+                "help-financial-title": "Financial Donation", "help-financial-desc": "Contribute with any amount to keep our projects active and reach more people.",
+                "help-volun-title": "Be a Volunteer", "help-volun-desc": "Donate your time and skills to help us in our on-site and administrative actions.",
+                "btn-apply": "I Want to Participate",
+                "footer-desc": "Bringing support and dignity since 2019.", "footer-contact-title": "Contact", "footer-social": "Social Media", "footer-about": "About", "footer-about-text": "This site was developed for academic purposes as part of a social impact project.",
+                "donation-title": "Donation Area", "donation-subtitle": "Your donation transforms lives.", "pix-label": "PIX Key (CNPJ):", "btn-back": "Back to Home", "btn-finish": "Finish",
+                "donation-value-label": "Donation Amount ($)", "qr-warn": "Enter a value to generate the code",
+                "login-title": "Access your account", "btn-enter": "Login",
+                "email-placeholder": "Email", "password-placeholder": "Password",
+                "lang-select": "Select Language"
+            },
+            es: {
+                "brand-name": "Propósito Que Transforma",
+                "nav-who": "¿Quiénes Somos?", "nav-what": "Qué Hacemos", "nav-help": "Cómo Ayudar", "nav-contact": "Ubicación", "btn-donate": "Donar",
+                "hero-title": "Ayudando y Transformando Vidas", "hero-subtitle": "Desde 2019, llevamos esperanza y dignidad a quienes más lo necesitan.",
+                "btn-know-more": "Saber Más", "btn-donate-now": "Quiero Donar",
+                "who-title": "¿Quiénes Somos?",
+                "who-full-text-1": "Fundada en 2019, la ONG \"Propósito Que Transforma\" nació de un profundo deseo de combatir las desigualdades sociales y ofrecer um puerto seguro para aquellos olvidados por el sistema. Lo que comenzó como un pequeño grupo de amigos repartindo comida en São Paulo, se transformó en una estructura sólida que hoy impacta a cientos de familias mensualmente.",
+                "who-full-text-2": "Creemos que la transformación real no ocurre solo con donaciones esporádicas, sino con la acogida humana y la formación. Nuestro enfoque es devolver la dignidad, brindando desde alimentos básicos hasta las herramientas necesarias para que cada individuo pueda reconstruir su propia historia con autonomía y orgullo.",
+                "who-full-text-3": "Hoy, nuestro equipo cuenta con psicólogos, trabajadores sociales y voluntarios dedicados que trabajan incansablemente en tres pilares fundamentales: Nutrición, Educación y Bienestar Emocional. Nos mueve la convicción de que, cuando unimos propósitos, logramos transformar el dolor en esperanza.",
+                "who-quote": "\"Cuando contribuyes, no solo ayudas a una ONG; estás transformando historias.\"",
+                "what-title": "Qué Hacemos",
+                "card1-title": "Apoyo Alimentario", "card1-desc": "Distribuimos canastas básicas y comidas preparadas para familias que enfrentan inseguridad alimentaria severa.",
+                "card2-title": "Capacitación", "card2-desc": "Cursos de informática, artes y talleres de emprendimiento para generar ingresos y nuevas oportunidades.",
+                "card3-title": "Acogida", "card3-desc": "Atención terapéutica gratuita y soporte jurídico para defender los derechos fundamentales de la comunidad.",
+                "help-financial-title": "Donación Financiera", "help-financial-desc": "Contribuye con cualquier monto para mantener nuestros proyectos activos y llegar a más personas.",
+                "help-volun-title": "Sé Voluntario", "help-volun-desc": "Dona tu tiempo y habilidades para ayu darnos en nuestras acciones presenciales y administrativas.",
+                "btn-apply": "Quiero Participar",
+                "footer-desc": "Llevando apoyo y dignidad desde 2019.", "footer-contact-title": "Contacto", "footer-social": "Redes Sociais", "footer-about": "Sobre", "footer-about-text": "Este sitio fue desarrollado con fines académicos como parte de un proyecto de impacto social.",
+                "donation-title": "Área de Donación", "donation-subtitle": "Tu donación transforma realidades.", "pix-label": "Clave PIX (CNPJ):", "btn-back": "Volver al Inicio", "btn-finish": "Concluir",
+                "donation-value-label": "Monto de Donación (R$)", "qr-warn": "Ingrese un valor para generar el código",
+                "login-title": "Accede a tu cuenta", "btn-enter": "Entrar",
+                "email-placeholder": "Correo electrónico", "password-placeholder": "Contraseña",
+                "lang-select": "Seleccionar Idioma"
+            }
+        };
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('open');
+        }
+
+        function toggleLangMenu(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        function updateLanguage(lang) {
+            document.querySelectorAll('.current-lang-text').forEach(el => el.innerText = lang.toUpperCase());
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.getAttribute('data-lang-key');
+                if (translations[lang] && translations[lang][key]) el.innerText = translations[lang][key];
+            });
+            document.querySelectorAll('[data-lang-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-lang-placeholder');
+                if (translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key];
+            });
+            document.getElementById('lang-menu').classList.remove('active');
+            localStorage.setItem('preferred-lang', lang);
+        }
+
+        function updateQR() {
+            const amount = document.getElementById('donation-amount').value;
+            const container = document.getElementById('qr-container');
+            const qrImg = document.getElementById('qr-image');
+            const warn = document.getElementById('qr-message');
+
+            if (amount > 0) {
+                container.style.opacity = "1";
+                container.style.pointerEvents = "auto";
+                warn.style.display = "none";
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PixSimuladoValor${amount}`;
+            } else {
+                container.style.opacity = "0.3";
+                container.style.pointerEvents = "none";
+                warn.style.display = "block";
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=AguardandoValor`;
+            }
+        }
+
+        const bgImages = [
+            'https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=1600&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1600&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=1600&auto=format&fit=crop'
+        ];
+        let currentIdx = 0;
+        function rotateBackground() {
+            currentIdx = (currentIdx + 1) % bgImages.length;
+            const hero = document.getElementById('hero-section');
+            if(hero) hero.style.backgroundImage = `url('${bgImages[currentIdx]}')`;
+        }
+
+        window.onload = function() {
+            const savedLang = localStorage.getItem('preferred-lang') || 'pt';
+            updateLanguage(savedLang);
+            setInterval(rotateBackground, 5000);
+            window.onclick = function(event) {
+                if (!event.target.closest('#lang-btn') && !event.target.closest('#lang-menu')) {
+                    document.getElementById('lang-menu').classList.remove('active');
+                }
+            }
+        };
+
+        function toggleModal(id) { 
+            const modal = document.getElementById(id);
+            if(modal) modal.classList.toggle('active-modal'); 
+        }
+
+        function openDonation() { 
+            document.getElementById('main-content').classList.add('hidden'); 
+            document.getElementById('donation-page').classList.remove('hidden'); 
+            window.scrollTo(0,0);
+        }
+
+        function closeDonation() { 
+            document.getElementById('main-content').classList.remove('hidden'); 
+            document.getElementById('donation-page').classList.add('hidden'); 
+        }
+    </script>
+</body>
+</html>
